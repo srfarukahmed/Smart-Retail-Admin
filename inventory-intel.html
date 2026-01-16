@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRIS | Inventory Intelligence</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles (Same as Dashboard) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-icon {
+            font-size: 28px;
+            margin-right: 12px;
+            color: var(--accent-color);
+        }
+        
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .nav-menu {
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            list-style: none;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--accent-color);
+        }
+        
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .nav-text {
+            font-size: 16px;
+        }
+        
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+        
+        .admin-details {
+            flex: 1;
+        }
+        
+        .admin-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .admin-role {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .page-subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #e0e6ed;
+            border-radius: 6px;
+            width: 250px;
+            font-size: 14px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #95a5a6;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        /* Inventory Intelligence Dashboard */
+        .intel-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .intel-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .intel-card.alert {
+            border-top-color: #e74c3c;
+        }
+        
+        .intel-card.warning {
+            border-top-color: #f39c12;
+        }
+        
+        .intel-card.success {
+            border-top-color: #2ecc71;
+        }
+        
+        .intel-card.info {
+            border-top-color: #3498db;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+        
+        .card-icon {
+            font-size: 28px;
+            color: rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .card-details {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: auto;
+            line-height: 1.5;
+        }
+        
+        .alert-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .alert-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+        
+        .alert-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 16px;
+            color: white;
+        }
+        
+        .alert-icon.critical {
+            background-color: #e74c3c;
+        }
+        
+        .alert-icon.warning {
+            background-color: #f39c12;
+        }
+        
+        .alert-icon.info {
+            background-color: #3498db;
+        }
+        
+        .alert-details {
+            flex: 1;
+        }
+        
+        .alert-product {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .alert-message {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .alert-action {
+            margin-left: 10px;
+        }
+        
+        /* Inventory Charts */
+        .inventory-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+        
+        /* Inventory Analysis */
+        .inventory-analysis {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .analysis-title {
+            font-size: 18px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .analysis-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tab-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background-color: #f8f9fa;
+            border: 1px solid #e0e6ed;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+        
+        .analysis-content {
+            display: none;
+        }
+        
+        .analysis-content.active {
+            display: block;
+        }
+        
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .products-table th {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e0e6ed;
+        }
+        
+        .products-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .product-category {
+            background-color: #e8f4fc;
+            color: var(--secondary-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .stock-level {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .stock-critical {
+            background-color: #ffe6e6;
+            color: #e74c3c;
+        }
+        
+        .stock-low {
+            background-color: #fff4e6;
+            color: #f39c12;
+        }
+        
+        .stock-ok {
+            background-color: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .stock-high {
+            background-color: #e8f4fc;
+            color: #3498db;
+        }
+        
+        .reorder-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .reorder-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        /* Reorder Suggestions */
+        .reorder-suggestions {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .suggestions-list {
+            list-style: none;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: all 0.3s;
+        }
+        
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .suggestion-priority {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: 700;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .priority-high {
+            background-color: #e74c3c;
+        }
+        
+        .priority-medium {
+            background-color: #f39c12;
+        }
+        
+        .priority-low {
+            background-color: #3498db;
+        }
+        
+        .suggestion-details {
+            flex: 1;
+        }
+        
+        .suggestion-product {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .suggestion-info {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .suggestion-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--primary-color);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+        
+        @media (max-width: 1200px) {
+            .inventory-charts {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .search-box input {
+                width: 200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .intel-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box {
+                display: none;
+            }
+            
+            .page-title {
+                font-size: 24px;
+            }
+            
+            .analysis-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <i class="fas fa-store-alt"></i>
+            </div>
+            <div class="logo-text">SRIS</div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="products.html" class="nav-link">
+                    <i class="fas fa-boxes"></i>
+                    <span class="nav-text">Products</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="categories.html" class="nav-link">
+                    <i class="fas fa-tags"></i>
+                    <span class="nav-text">Categories</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sales.html" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="nav-text">POS Sales</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="invoices.html" class="nav-link">
+                    <i class="fas fa-file-invoice"></i>
+                    <span class="nav-text">Invoices</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    <span class="nav-text">Analytics</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="financial.html" class="nav-link">
+                    <i class="fas fa-calculator"></i>
+                    <span class="nav-text">Financials</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="inventory-intel.html" class="nav-link active">
+                    <i class="fas fa-robot"></i>
+                    <span class="nav-text">Inventory Intel</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="insights.html" class="nav-link">
+                    <i class="fas fa-lightbulb"></i>
+                    <span class="nav-text">Business Insights</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="admin-info">
+                <div class="admin-avatar">AO</div>
+                <div class="admin-details">
+                    <div class="admin-name">Admin Owner</div>
+                    <div class="admin-role">Shop Owner</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h1 class="page-title">Inventory Intelligence</h1>
+                    <p class="page-subtitle">Advanced decision support for inventory management</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="inventorySearch" placeholder="Search inventory...">
+                </div>
+                
+                <button class="btn btn-primary" id="runAnalysis">
+                    <i class="fas fa-sync-alt"></i> Run Analysis
+                </button>
+            </div>
+        </div>
+        
+        <!-- Inventory Intelligence Dashboard -->
+        <div class="intel-dashboard">
+            <div class="intel-card alert">
+                <div class="card-header">
+                    <h3 class="card-title">Low Stock Alerts</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="card-value" id="lowStockCount">8 Products</div>
+                <div class="card-details">
+                    Products with stock below minimum threshold
+                </div>
+                <ul class="alert-list" id="lowStockAlerts">
+                    <!-- Low stock alerts will be loaded here by JavaScript -->
+                </ul>
+            </div>
+            
+            <div class="intel-card warning">
+                <div class="card-header">
+                    <h3 class="card-title">Overstock Detection</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                </div>
+                <div class="card-value" id="overstockCount">3 Products</div>
+                <div class="card-details">
+                    Products with excess inventory (slow moving)
+                </div>
+                <ul class="alert-list" id="overstockAlerts">
+                    <!-- Overstock alerts will be loaded here by JavaScript -->
+                </ul>
+            </div>
+            
+            <div class="intel-card success">
+                <div class="card-header">
+                    <h3 class="card-title">Dead Stock Identification</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-skull-crossbones"></i>
+                    </div>
+                </div>
+                <div class="card-value" id="deadStockCount">2 Products</div>
+                <div class="card-details">
+                    Products with no sales in last 90 days
+                </div>
+                <ul class="alert-list" id="deadStockAlerts">
+                    <!-- Dead stock alerts will be loaded here by JavaScript -->
+                </ul>
+            </div>
+            
+            <div class="intel-card info">
+                <div class="card-header">
+                    <h3 class="card-title">Reorder Suggestions</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                </div>
+                <div class="card-value" id="reorderCount">5 Products</div>
+                <div class="card-details">
+                    Recommended products to reorder based on sales trends
+                </div>
+                <ul class="alert-list" id="reorderAlerts">
+                    <!-- Reorder alerts will be loaded here by JavaScript -->
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Inventory Charts -->
+        <div class="inventory-charts">
+            <div class="chart-container">
+                <h3 class="chart-title">Stock Level Distribution</h3>
+                <div class="chart-wrapper">
+                    <canvas id="stockLevelChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">Inventory Turnover Rate (Last 6 Months)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="turnoverChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Analysis -->
+        <div class="inventory-analysis">
+            <div class="analysis-header">
+                <h3 class="analysis-title">Inventory Analysis</h3>
+                <div class="analysis-tabs">
+                    <button class="tab-btn active" data-tab="low-stock">Low Stock</button>
+                    <button class="tab-btn" data-tab="overstock">Overstock</button>
+                    <button class="tab-btn" data-tab="dead-stock">Dead Stock</button>
+                    <button class="tab-btn" data-tab="all">All Products</button>
+                </div>
+            </div>
+            
+            <div class="analysis-content active" id="low-stock-tab">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Min Threshold</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lowStockTable">
+                        <!-- Low stock products will be loaded here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content" id="overstock-tab">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Max Threshold</th>
+                            <th>Days in Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="overstockTable">
+                        <!-- Overstock products will be loaded here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content" id="dead-stock-tab">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Last Sale</th>
+                            <th>Days Since Sale</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deadStockTable">
+                        <!-- Dead stock products will be loaded here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content" id="all-tab">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Min Threshold</th>
+                            <th>Max Threshold</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allProductsTable">
+                        <!-- All products will be loaded here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Reorder Suggestions -->
+        <div class="reorder-suggestions">
+            <h3 class="analysis-title">Reorder Suggestions</h3>
+            <ul class="suggestions-list" id="suggestionsList">
+                <!-- Reorder suggestions will be loaded here by JavaScript -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle sidebar on mobile
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Close sidebar when clicking outside on mobile
+            mainContent.addEventListener('click', function() {
+                if (window.innerWidth <= 992 && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                }
+            });
+            
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    alert('Logging out... Redirecting to login page.');
+                    // In a real app: window.location.href = 'login.html';
+                }
+            });
+            
+            // Run analysis button
+            document.getElementById('runAnalysis').addEventListener('click', function() {
+                const btn = this;
+                const originalText = btn.innerHTML;
+                
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                btn.disabled = true;
+                
+                // Simulate analysis
+                setTimeout(() => {
+                    alert('Inventory analysis completed! Updated intelligence data.');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    
+                    // Refresh data
+                    loadIntelligenceData();
+                }, 1500);
+            });
+            
+            // Inventory data
+            const inventoryData = {
+                lowStock: [
+                    { id: 7, name: "Gaming Mouse", category: "Electronics", stock: 3, minThreshold: 10, status: "critical" },
+                    { id: 10, name: "Laptop", category: "Electronics", stock: 8, minThreshold: 15, status: "critical" },
+                    { id: 4, name: "Coffee Maker", category: "Home & Kitchen", stock: 12, minThreshold: 20, status: "warning" },
+                    { id: 9, name: "Running Shoes", category: "Clothing", stock: 15, minThreshold: 25, status: "warning" },
+                    { id: 8, name: "Blender", category: "Home & Kitchen", stock: 18, minThreshold: 20, status: "warning" },
+                    { id: 11, name: "Desk Lamp", category: "Home & Kitchen", stock: 22, minThreshold: 25, status: "warning" },
+                    { id: 1, name: "Smartphone X", category: "Electronics", stock: 25, minThreshold: 30, status: "warning" },
+                    { id: 3, name: "Designer T-Shirt", category: "Clothing", stock: 28, minThreshold: 35, status: "warning" }
+                ],
+                overstock: [
+                    { id: 6, name: "JavaScript Book", category: "Books", stock: 67, maxThreshold: 30, daysInStock: 120, status: "high" },
+                    { id: 2, name: "Wireless Earbuds", category: "Electronics", stock: 120, maxThreshold: 80, daysInStock: 90, status: "high" },
+                    { id: 12, name: "Backpack", category: "Clothing", stock: 45, maxThreshold: 35, daysInStock: 75, status: "medium" }
+                ],
+                deadStock: [
+                    { id: 13, name: "Old Model Tablet", category: "Electronics", stock: 5, lastSale: "2023-07-15", daysSinceSale: 87, status: "dead" },
+                    { id: 14, name: "Winter Jacket", category: "Clothing", stock: 8, lastSale: "2023-06-20", daysSinceSale: 112, status: "dead" }
+                ],
+                reorderSuggestions: [
+                    { id: 7, name: "Gaming Mouse", category: "Electronics", currentStock: 3, suggestedReorder: 25, priority: "high", leadTime: 7 },
+                    { id: 10, name: "Laptop", category: "Electronics", currentStock: 8, suggestedReorder: 15, priority: "high", leadTime: 14 },
+                    { id: 4, name: "Coffee Maker", category: "Home & Kitchen", currentStock: 12, suggestedReorder: 20, priority: "medium", leadTime: 10 },
+                    { id: 1, name: "Smartphone X", category: "Electronics", currentStock: 25, suggestedReorder: 20, priority: "medium", leadTime: 5 },
+                    { id: 9, name: "Running Shoes", category: "Clothing", currentStock: 15, suggestedReorder: 20, priority: "low", leadTime: 21 }
+                ],
+                allProducts: [
+                    { id: 1, name: "Smartphone X", category: "Electronics", stock: 25, minThreshold: 30, maxThreshold: 50, status: "warning" },
+                    { id: 2, name: "Wireless Earbuds", category: "Electronics", stock: 120, minThreshold: 20, maxThreshold: 80, status: "high" },
+                    { id: 3, name: "Designer T-Shirt", category: "Clothing", stock: 28, minThreshold: 35, maxThreshold: 100, status: "warning" },
+                    { id: 4, name: "Coffee Maker", category: "Home & Kitchen", stock: 12, minThreshold: 20, maxThreshold: 40, status: "warning" },
+                    { id: 5, name: "Fitness Tracker", category: "Electronics", stock: 42, minThreshold: 15, maxThreshold: 60, status: "ok" },
+                    { id: 6, name: "JavaScript Book", category: "Books", stock: 67, minThreshold: 10, maxThreshold: 30, status: "high" },
+                    { id: 7, name: "Gaming Mouse", category: "Electronics", stock: 3, minThreshold: 10, maxThreshold: 30, status: "critical" },
+                    { id: 8, name: "Blender", category: "Home & Kitchen", stock: 18, minThreshold: 20, maxThreshold: 40, status: "warning" },
+                    { id: 9, name: "Running Shoes", category: "Clothing", stock: 15, minThreshold: 25, maxThreshold: 50, status: "warning" },
+                    { id: 10, name: "Laptop", category: "Electronics", stock: 8, minThreshold: 15, maxThreshold: 30, status: "critical" },
+                    { id: 11, name: "Desk Lamp", category: "Home & Kitchen", stock: 22, minThreshold: 25, maxThreshold: 50, status: "warning" },
+                    { id: 12, name: "Backpack", category: "Clothing", stock: 45, minThreshold: 20, maxThreshold: 35, status: "high" }
+                ]
+            };
+            
+            // Load intelligence data
+            function loadIntelligenceData() {
+                // Update counts
+                document.getElementById('lowStockCount').textContent = inventoryData.lowStock.length + ' Products';
+                document.getElementById('overstockCount').textContent = inventoryData.overstock.length + ' Products';
+                document.getElementById('deadStockCount').textContent = inventoryData.deadStock.length + ' Products';
+                document.getElementById('reorderCount').textContent = inventoryData.reorderSuggestions.length + ' Products';
+                
+                // Load low stock alerts
+                const lowStockAlerts = document.getElementById('lowStockAlerts');
+                lowStockAlerts.innerHTML = '';
+                
+                inventoryData.lowStock.slice(0, 3).forEach(product => {
+                    const alertItem = document.createElement('li');
+                    alertItem.className = 'alert-item';
+                    
+                    const iconClass = product.status === 'critical' ? 'critical' : 'warning';
+                    
+                    alertItem.innerHTML = `
+                        <div class="alert-icon ${iconClass}">
+                            <i class="fas fa-exclamation"></i>
+                        </div>
+                        <div class="alert-details">
+                            <div class="alert-product">${product.name}</div>
+                            <div class="alert-message">Stock: ${product.stock} (Min: ${product.minThreshold})</div>
+                        </div>
+                        <button class="alert-action reorder-btn" data-id="${product.id}">Reorder</button>
+                    `;
+                    
+                    lowStockAlerts.appendChild(alertItem);
+                });
+                
+                // Load overstock alerts
+                const overstockAlerts = document.getElementById('overstockAlerts');
+                overstockAlerts.innerHTML = '';
+                
+                inventoryData.overstock.forEach(product => {
+                    const alertItem = document.createElement('li');
+                    alertItem.className = 'alert-item';
+                    
+                    alertItem.innerHTML = `
+                        <div class="alert-icon warning">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="alert-details">
+                            <div class="alert-product">${product.name}</div>
+                            <div class="alert-message">Stock: ${product.stock} (Max: ${product.maxThreshold})</div>
+                        </div>
+                        <button class="alert-action btn btn-warning" style="padding: 5px 10px; font-size: 12px;" data-id="${product.id}">Promote</button>
+                    `;
+                    
+                    overstockAlerts.appendChild(alertItem);
+                });
+                
+                // Load dead stock alerts
+                const deadStockAlerts = document.getElementById('deadStockAlerts');
+                deadStockAlerts.innerHTML = '';
+                
+                inventoryData.deadStock.forEach(product => {
+                    const alertItem = document.createElement('li');
+                    alertItem.className = 'alert-item';
+                    
+                    alertItem.innerHTML = `
+                        <div class="alert-icon info">
+                            <i class="fas fa-skull-crossbones"></i>
+                        </div>
+                        <div class="alert-details">
+                            <div class="alert-product">${product.name}</div>
+                            <div class="alert-message">No sales in ${product.daysSinceSale} days</div>
+                        </div>
+                        <button class="alert-action btn btn-danger" style="padding: 5px 10px; font-size: 12px;" data-id="${product.id}">Clear</button>
+                    `;
+                    
+                    deadStockAlerts.appendChild(alertItem);
+                });
+                
+                // Load reorder alerts
+                const reorderAlerts = document.getElementById('reorderAlerts');
+                reorderAlerts.innerHTML = '';
+                
+                inventoryData.reorderSuggestions.slice(0, 3).forEach(product => {
+                    const alertItem = document.createElement('li');
+                    alertItem.className = 'alert-item';
+                    
+                    alertItem.innerHTML = `
+                        <div class="alert-icon info">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="alert-details">
+                            <div class="alert-product">${product.name}</div>
+                            <div class="alert-message">Suggested reorder: ${product.suggestedReorder} units</div>
+                        </div>
+                        <button class="alert-action reorder-btn" data-id="${product.id}">Order</button>
+                    `;
+                    
+                    reorderAlerts.appendChild(alertItem);
+                });
+                
+                // Load low stock table
+                const lowStockTable = document.getElementById('lowStockTable');
+                lowStockTable.innerHTML = '';
+                
+                inventoryData.lowStock.forEach(product => {
+                    const row = document.createElement('tr');
+                    const stockClass = product.status === 'critical' ? 'stock-critical' : 'stock-low';
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="product-name">${product.name}</div>
+                        </td>
+                        <td><span class="product-category">${product.category}</span></td>
+                        <td>${product.stock}</td>
+                        <td>${product.minThreshold}</td>
+                        <td><span class="stock-level ${stockClass}">${product.status === 'critical' ? 'Critical' : 'Low'}</span></td>
+                        <td><button class="reorder-btn" data-id="${product.id}">Reorder Now</button></td>
+                    `;
+                    
+                    lowStockTable.appendChild(row);
+                });
+                
+                // Load overstock table
+                const overstockTable = document.getElementById('overstockTable');
+                overstockTable.innerHTML = '';
+                
+                inventoryData.overstock.forEach(product => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="product-name">${product.name}</div>
+                        </td>
+                        <td><span class="product-category">${product.category}</span></td>
+                        <td>${product.stock}</td>
+                        <td>${product.maxThreshold}</td>
+                        <td>${product.daysInStock}</td>
+                        <td><button class="btn btn-warning" style="padding: 6px 12px; font-size: 12px;" data-id="${product.id}">Create Promotion</button></td>
+                    `;
+                    
+                    overstockTable.appendChild(row);
+                });
+                
+                // Load dead stock table
+                const deadStockTable = document.getElementById('deadStockTable');
+                deadStockTable.innerHTML = '';
+                
+                inventoryData.deadStock.forEach(product => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="product-name">${product.name}</div>
+                        </td>
+                        <td><span class="product-category">${product.category}</span></td>
+                        <td>${product.stock}</td>
+                        <td>${product.lastSale}</td>
+                        <td>${product.daysSinceSale}</td>
+                        <td><button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" data-id="${product.id}">Clear Stock</button></td>
+                    `;
+                    
+                    deadStockTable.appendChild(row);
+                });
+                
+                // Load all products table
+                const allProductsTable = document.getElementById('allProductsTable');
+                allProductsTable.innerHTML = '';
+                
+                inventoryData.allProducts.forEach(product => {
+                    const row = document.createElement('tr');
+                    
+                    let stockClass = 'stock-ok';
+                    if (product.status === 'critical') stockClass = 'stock-critical';
+                    else if (product.status === 'warning') stockClass = 'stock-low';
+                    else if (product.status === 'high') stockClass = 'stock-high';
+                    
+                    let statusText = 'OK';
+                    if (product.status === 'critical') statusText = 'Critical';
+                    else if (product.status === 'warning') statusText = 'Low';
+                    else if (product.status === 'high') statusText = 'High';
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="product-name">${product.name}</div>
+                        </td>
+                        <td><span class="product-category">${product.category}</span></td>
+                        <td>${product.stock}</td>
+                        <td>${product.minThreshold}</td>
+                        <td>${product.maxThreshold}</td>
+                        <td><span class="stock-level ${stockClass}">${statusText}</span></td>
+                    `;
+                    
+                    allProductsTable.appendChild(row);
+                });
+                
+                // Load reorder suggestions
+                const suggestionsList = document.getElementById('suggestionsList');
+                suggestionsList.innerHTML = '';
+                
+                inventoryData.reorderSuggestions.forEach((product, index) => {
+                    const suggestionItem = document.createElement('li');
+                    suggestionItem.className = 'suggestion-item';
+                    
+                    const priorityClass = product.priority === 'high' ? 'priority-high' : 
+                                        product.priority === 'medium' ? 'priority-medium' : 'priority-low';
+                    
+                    suggestionItem.innerHTML = `
+                        <div class="suggestion-priority ${priorityClass}">
+                            ${index + 1}
+                        </div>
+                        <div class="suggestion-details">
+                            <div class="suggestion-product">${product.name}</div>
+                            <div class="suggestion-info">Category: ${product.category} | Current Stock: ${product.currentStock}</div>
+                            <div class="suggestion-info">Suggested Reorder: ${product.suggestedReorder} units | Lead Time: ${product.leadTime} days</div>
+                        </div>
+                        <div class="suggestion-actions">
+                            <button class="btn btn-success" style="padding: 8px 15px; font-size: 14px;" data-id="${product.id}">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 8px 15px; font-size: 14px;" data-id="${product.id}">
+                                <i class="fas fa-times"></i> Decline
+                            </button>
+                        </div>
+                    `;
+                    
+                    suggestionsList.appendChild(suggestionItem);
+                });
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.reorder-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const productId = this.getAttribute('data-id');
+                        const product = inventoryData.reorderSuggestions.find(p => p.id == productId) || 
+                                      inventoryData.lowStock.find(p => p.id == productId);
+                        
+                        if (product) {
+                            const quantity = product.suggestedReorder || 25;
+                            alert(`Creating reorder for ${product.name}: ${quantity} units`);
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.btn-warning').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const productId = this.getAttribute('data-id');
+                        const product = inventoryData.overstock.find(p => p.id == productId);
+                        
+                        if (product) {
+                            alert(`Creating promotion for ${product.name} to reduce overstock`);
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.btn-danger').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const productId = this.getAttribute('data-id');
+                        const product = inventoryData.deadStock.find(p => p.id == productId);
+                        
+                        if (product) {
+                            if (confirm(`Are you sure you want to clear dead stock for ${product.name}? This will remove ${product.stock} units from inventory.`)) {
+                                alert(`Clearing dead stock for ${product.name}`);
+                            }
+                        }
+                    });
+                });
+            }
+            
+            // Initial load
+            loadIntelligenceData();
+            
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.analysis-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId + '-tab').classList.add('active');
+                });
+            });
+            
+            // Initialize Stock Level Chart (Doughnut Chart)
+            const stockLevelCtx = document.getElementById('stockLevelChart').getContext('2d');
+            const stockLevelChart = new Chart(stockLevelCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'Low', 'OK', 'High'],
+                    datasets: [{
+                        data: [2, 6, 5, 3],
+                        backgroundColor: [
+                            '#e74c3c',
+                            '#f39c12',
+                            '#2ecc71',
+                            '#3498db'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    return `${label}: ${value} products`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Initialize Turnover Rate Chart (Line Chart)
+            const turnoverCtx = document.getElementById('turnoverChart').getContext('2d');
+            const turnoverChart = new Chart(turnoverCtx, {
+                type: 'line',
+                data: {
+                    labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Inventory Turnover Rate',
+                        data: [2.1, 2.4, 2.8, 3.1, 3.5, 3.8],
+                        borderColor: '#9b59b6',
+                        backgroundColor: 'rgba(155, 89, 182, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Turnover Rate'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Turnover Rate: ${context.raw}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Search functionality
+            document.getElementById('inventorySearch').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                // Filter tables
+                const tables = ['lowStockTable', 'overstockTable', 'deadStockTable', 'allProductsTable'];
+                
+                tables.forEach(tableId => {
+                    const rows = document.querySelectorAll(`#${tableId} tr`);
+                    rows.forEach(row => {
+                        const productName = row.querySelector('.product-name')?.textContent.toLowerCase() || '';
+                        const category = row.querySelector('.product-category')?.textContent.toLowerCase() || '';
+                        
+                        if (productName.includes(searchTerm) || category.includes(searchTerm)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+                
+                // Filter suggestions
+                const suggestionItems = document.querySelectorAll('.suggestion-item');
+                suggestionItems.forEach(item => {
+                    const productName = item.querySelector('.suggestion-product')?.textContent.toLowerCase() || '';
+                    
+                    if (productName.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                // Filter alerts
+                const alertItems = document.querySelectorAll('.alert-item');
+                alertItems.forEach(item => {
+                    const productName = item.querySelector('.alert-product')?.textContent.toLowerCase() || '';
+                    
+                    if (productName.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

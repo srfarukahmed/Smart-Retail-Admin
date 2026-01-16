@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRIS | Invoice Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles (Same as Dashboard) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-icon {
+            font-size: 28px;
+            margin-right: 12px;
+            color: var(--accent-color);
+        }
+        
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .nav-menu {
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            list-style: none;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--accent-color);
+        }
+        
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .nav-text {
+            font-size: 16px;
+        }
+        
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+        
+        .admin-details {
+            flex: 1;
+        }
+        
+        .admin-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .admin-role {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .page-subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #e0e6ed;
+            border-radius: 6px;
+            width: 250px;
+            font-size: 14px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #95a5a6;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        /* Invoice Management */
+        .invoices-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .section-filters {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter-select {
+            padding: 8px 15px;
+            border: 1px solid #e0e6ed;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+        }
+        
+        .date-filter {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .date-input {
+            padding: 8px 12px;
+            border: 1px solid #e0e6ed;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        /* Invoice Table */
+        .invoices-table-container {
+            overflow-x: auto;
+        }
+        
+        .invoices-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .invoices-table th {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e0e6ed;
+            white-space: nowrap;
+        }
+        
+        .invoices-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+            vertical-align: middle;
+        }
+        
+        .invoice-id {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .invoice-customer {
+            display: flex;
+            align-items: center;
+        }
+        
+        .customer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #e8f4fc;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+        
+        .customer-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .customer-contact {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .invoice-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-paid {
+            background-color: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .status-pending {
+            background-color: #fff4e6;
+            color: #f39c12;
+        }
+        
+        .status-cancelled {
+            background-color: #ffe6e6;
+            color: #e74c3c;
+        }
+        
+        .invoice-amount {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .invoice-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .view-btn {
+            background-color: #e8f4fc;
+            color: var(--secondary-color);
+        }
+        
+        .view-btn:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .print-btn {
+            background-color: #e6f7f0;
+            color: var(--accent-color);
+        }
+        
+        .print-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .delete-btn {
+            background-color: #ffe6e6;
+            color: var(--danger-color);
+        }
+        
+        .delete-btn:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+        
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e0e6ed;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .page-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+        
+        .page-btn:hover:not(.active) {
+            background-color: #f8f9fa;
+        }
+        
+        .page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--primary-color);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+        
+        /* Invoice Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e0e6ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        /* Invoice Detail View */
+        .invoice-detail {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .invoice-info {
+            flex: 1;
+        }
+        
+        .invoice-logo {
+            font-size: 24px;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .invoice-company {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .invoice-details {
+            text-align: right;
+        }
+        
+        .invoice-id-large {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .invoice-date {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .invoice-parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .invoice-party {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .party-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .party-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .party-details {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .invoice-items {
+            margin-bottom: 30px;
+        }
+        
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .items-table th {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e0e6ed;
+        }
+        
+        .items-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+        }
+        
+        .item-price {
+            text-align: right;
+        }
+        
+        .invoice-totals {
+            width: 300px;
+            margin-left: auto;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+        
+        .total-row.final {
+            font-weight: 700;
+            font-size: 18px;
+            border-top: 2px solid #e0e6ed;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+        
+        .invoice-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e6ed;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #e0e6ed;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .search-box input {
+                width: 200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .invoice-parties {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .section-filters {
+                flex-wrap: wrap;
+            }
+            
+            .search-box {
+                display: none;
+            }
+            
+            .page-title {
+                font-size: 24px;
+            }
+            
+            .invoices-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <i class="fas fa-store-alt"></i>
+            </div>
+            <div class="logo-text">SRIS</div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="products.html" class="nav-link">
+                    <i class="fas fa-boxes"></i>
+                    <span class="nav-text">Products</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="categories.html" class="nav-link">
+                    <i class="fas fa-tags"></i>
+                    <span class="nav-text">Categories</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="sales.html" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="nav-text">POS Sales</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="invoices.html" class="nav-link active">
+                    <i class="fas fa-file-invoice"></i>
+                    <span class="nav-text">Invoices</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    <span class="nav-text">Analytics</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="financial.html" class="nav-link">
+                    <i class="fas fa-calculator"></i>
+                    <span class="nav-text">Financials</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="inventory-intel.html" class="nav-link">
+                    <i class="fas fa-robot"></i>
+                    <span class="nav-text">Inventory Intel</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="insights.html" class="nav-link">
+                    <i class="fas fa-lightbulb"></i>
+                    <span class="nav-text">Business Insights</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="admin-info">
+                <div class="admin-avatar">AO</div>
+                <div class="admin-details">
+                    <div class="admin-name">Admin Owner</div>
+                    <div class="admin-role">Shop Owner</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h1 class="page-title">Invoice Management</h1>
+                    <p class="page-subtitle">View, manage and generate invoices for legal & accounting use</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInvoices" placeholder="Search invoices...">
+                </div>
+                
+                <button class="btn btn-primary" id="generateInvoice">
+                    <i class="fas fa-plus"></i> Generate Invoice
+                </button>
+            </div>
+        </div>
+        
+        <!-- Invoice Management -->
+        <div class="invoices-section">
+            <div class="section-header">
+                <h3 class="section-title">Invoice History</h3>
+                
+                <div class="section-filters">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="paid">Paid</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    
+                    <div class="date-filter">
+                        <input type="date" class="date-input" id="dateFrom">
+                        <span>to</span>
+                        <input type="date" class="date-input" id="dateTo">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="invoices-table-container">
+                <table class="invoices-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Profit</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody">
+                        <!-- Invoices will be loaded here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- Pagination will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Invoice Detail Modal -->
+    <div class="modal" id="invoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Invoice Details</h3>
+                <button class="modal-close" id="closeInvoiceModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="invoice-detail" id="invoiceDetailContent">
+                    <!-- Invoice detail will be generated by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeModalBtn">Close</button>
+                <button class="btn btn-success" id="printInvoiceBtn">
+                    <i class="fas fa-print"></i> Print Invoice
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle sidebar on mobile
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Close sidebar when clicking outside on mobile
+            mainContent.addEventListener('click', function() {
+                if (window.innerWidth <= 992 && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                }
+            });
+            
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    alert('Logging out... Redirecting to login page.');
+                    // In a real app: window.location.href = 'login.html';
+                }
+            });
+            
+            // Generate invoice button
+            document.getElementById('generateInvoice').addEventListener('click', function() {
+                alert('Redirecting to POS Sales to create a new invoice...');
+                // In a real app: window.location.href = 'sales.html';
+            });
+            
+            // Invoice data
+            const invoices = [
+                {
+                    id: "INV-2023-087",
+                    customer: { name: "John Smith", email: "john@example.com", phone: "(123) 456-7890" },
+                    date: "2023-10-15",
+                    status: "paid",
+                    items: [
+                        { name: "Smartphone X", quantity: 1, price: 699, cost: 450 },
+                        { name: "Wireless Earbuds", quantity: 1, price: 79, cost: 35 }
+                    ],
+                    subtotal: 778,
+                    tax: 77.80,
+                    total: 855.80,
+                    profit: 293.80
+                },
+                {
+                    id: "INV-2023-086",
+                    customer: { name: "Sarah Johnson", email: "sarah@example.com", phone: "(987) 654-3210" },
+                    date: "2023-10-14",
+                    status: "paid",
+                    items: [
+                        { name: "Designer T-Shirt", quantity: 2, price: 29, cost: 12 },
+                        { name: "Running Shoes", quantity: 1, price: 89, cost: 45 }
+                    ],
+                    subtotal: 147,
+                    tax: 14.70,
+                    total: 161.70,
+                    profit: 59.70
+                },
+                {
+                    id: "INV-2023-085",
+                    customer: { name: "Michael Brown", email: "michael@example.com", phone: "(555) 123-4567" },
+                    date: "2023-10-13",
+                    status: "pending",
+                    items: [
+                        { name: "Coffee Maker", quantity: 1, price: 89, cost: 40 },
+                        { name: "Blender", quantity: 1, price: 69, cost: 32 }
+                    ],
+                    subtotal: 158,
+                    tax: 15.80,
+                    total: 173.80,
+                    profit: 57.80
+                },
+                {
+                    id: "INV-2023-084",
+                    customer: { name: "Emily Davis", email: "emily@example.com", phone: "(444) 567-8901" },
+                    date: "2023-10-12",
+                    status: "paid",
+                    items: [
+                        { name: "Fitness Tracker", quantity: 1, price: 59, cost: 28 },
+                        { name: "JavaScript Book", quantity: 1, price: 19, cost: 8 }
+                    ],
+                    subtotal: 78,
+                    tax: 7.80,
+                    total: 85.80,
+                    profit: 33.80
+                },
+                {
+                    id: "INV-2023-083",
+                    customer: { name: "Robert Wilson", email: "robert@example.com", phone: "(222) 333-4444" },
+                    date: "2023-10-11",
+                    status: "cancelled",
+                    items: [
+                        { name: "Gaming Mouse", quantity: 1, price: 39, cost: 18 },
+                        { name: "Laptop", quantity: 1, price: 999, cost: 650 }
+                    ],
+                    subtotal: 1038,
+                    tax: 103.80,
+                    total: 1141.80,
+                    profit: 370.80
+                },
+                {
+                    id: "INV-2023-082",
+                    customer: { name: "Lisa Anderson", email: "lisa@example.com", phone: "(777) 888-9999" },
+                    date: "2023-10-10",
+                    status: "paid",
+                    items: [
+                        { name: "Desk Lamp", quantity: 1, price: 29, cost: 15 },
+                        { name: "Backpack", quantity: 1, price: 49, cost: 25 }
+                    ],
+                    subtotal: 78,
+                    tax: 7.80,
+                    total: 85.80,
+                    profit: 29.80
+                },
+                {
+                    id: "INV-2023-081",
+                    customer: { name: "David Martinez", email: "david@example.com", phone: "(111) 222-3333" },
+                    date: "2023-10-09",
+                    status: "paid",
+                    items: [
+                        { name: "Wireless Earbuds", quantity: 3, price: 79, cost: 35 },
+                        { name: "Smartphone X", quantity: 1, price: 699, cost: 450 }
+                    ],
+                    subtotal: 936,
+                    tax: 93.60,
+                    total: 1029.60,
+                    profit: 393.60
+                },
+                {
+                    id: "INV-2023-080",
+                    customer: { name: "Jennifer Taylor", email: "jennifer@example.com", phone: "(666) 777-8888" },
+                    date: "2023-10-08",
+                    status: "pending",
+                    items: [
+                        { name: "Coffee Maker", quantity: 1, price: 89, cost: 40 },
+                        { name: "Designer T-Shirt", quantity: 3, price: 29, cost: 12 }
+                    ],
+                    subtotal: 176,
+                    tax: 17.60,
+                    total: 193.60,
+                    profit: 77.60
+                }
+            ];
+            
+            // Pagination variables
+            let currentPage = 1;
+            const invoicesPerPage = 5;
+            
+            // Render invoices
+            function renderInvoices() {
+                const invoicesTableBody = document.getElementById('invoicesTableBody');
+                const searchTerm = document.getElementById('searchInvoices').value.toLowerCase();
+                const statusFilter = document.getElementById('statusFilter').value;
+                const dateFrom = document.getElementById('dateFrom').value;
+                const dateTo = document.getElementById('dateTo').value;
+                
+                // Filter invoices
+                let filteredInvoices = invoices.filter(invoice => {
+                    // Search filter
+                    const searchMatch = invoice.id.toLowerCase().includes(searchTerm) || 
+                                        invoice.customer.name.toLowerCase().includes(searchTerm);
+                    
+                    // Status filter
+                    const statusMatch = statusFilter === 'all' || invoice.status === statusFilter;
+                    
+                    // Date filter
+                    let dateMatch = true;
+                    if (dateFrom) {
+                        dateMatch = dateMatch && invoice.date >= dateFrom;
+                    }
+                    if (dateTo) {
+                        dateMatch = dateMatch && invoice.date <= dateTo;
+                    }
+                    
+                    return searchMatch && statusMatch && dateMatch;
+                });
+                
+                // Calculate pagination
+                const totalPages = Math.ceil(filteredInvoices.length / invoicesPerPage);
+                const startIndex = (currentPage - 1) * invoicesPerPage;
+                const endIndex = startIndex + invoicesPerPage;
+                const paginatedInvoices = filteredInvoices.slice(startIndex, endIndex);
+                
+                // Clear table
+                invoicesTableBody.innerHTML = '';
+                
+                // Add rows
+                paginatedInvoices.forEach(invoice => {
+                    const row = document.createElement('tr');
+                    
+                    // Get customer initials for avatar
+                    const customerInitials = invoice.customer.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                    
+                    // Format date
+                    const invoiceDate = new Date(invoice.date);
+                    const formattedDate = invoiceDate.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="invoice-id">${invoice.id}</div>
+                        </td>
+                        <td>
+                            <div class="invoice-customer">
+                                <div class="customer-avatar">${customerInitials}</div>
+                                <div class="customer-details">
+                                    <div class="customer-name">${invoice.customer.name}</div>
+                                    <div class="customer-contact">${invoice.customer.phone}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${formattedDate}</td>
+                        <td>
+                            <span class="invoice-status status-${invoice.status}">${invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</span>
+                        </td>
+                        <td class="invoice-amount">$${invoice.total.toFixed(2)}</td>
+                        <td class="invoice-amount" style="color: var(--accent-color);">$${invoice.profit.toFixed(2)}</td>
+                        <td>
+                            <div class="invoice-actions">
+                                <button class="action-btn view-btn" data-id="${invoice.id}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn print-btn" data-id="${invoice.id}">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                                <button class="action-btn delete-btn" data-id="${invoice.id}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    invoicesTableBody.appendChild(row);
+                });
+                
+                // Render pagination
+                renderPagination(filteredInvoices.length, totalPages);
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.view-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const invoiceId = this.getAttribute('data-id');
+                        viewInvoice(invoiceId);
+                    });
+                });
+                
+                document.querySelectorAll('.print-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const invoiceId = this.getAttribute('data-id');
+                        printInvoice(invoiceId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const invoiceId = this.getAttribute('data-id');
+                        deleteInvoice(invoiceId);
+                    });
+                });
+            }
+            
+            // Render pagination
+            function renderPagination(totalInvoices, totalPages) {
+                const paginationContainer = document.getElementById('pagination');
+                
+                // Clear pagination
+                paginationContainer.innerHTML = '';
+                
+                if (totalPages <= 1) return;
+                
+                // Previous button
+                const prevButton = document.createElement('button');
+                prevButton.className = `page-btn ${currentPage === 1 ? 'disabled' : ''}`;
+                prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                prevButton.addEventListener('click', function() {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderInvoices();
+                    }
+                });
+                paginationContainer.appendChild(prevButton);
+                
+                // Page numbers
+                for (let i = 1; i <= totalPages; i++) {
+                    const pageButton = document.createElement('button');
+                    pageButton.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                    pageButton.textContent = i;
+                    pageButton.addEventListener('click', function() {
+                        currentPage = i;
+                        renderInvoices();
+                    });
+                    paginationContainer.appendChild(pageButton);
+                }
+                
+                // Next button
+                const nextButton = document.createElement('button');
+                nextButton.className = `page-btn ${currentPage === totalPages ? 'disabled' : ''}`;
+                nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                nextButton.addEventListener('click', function() {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderInvoices();
+                    }
+                });
+                paginationContainer.appendChild(nextButton);
+            }
+            
+            // Initial render
+            renderInvoices();
+            
+            // Filter event listeners
+            document.getElementById('searchInvoices').addEventListener('input', function() {
+                currentPage = 1;
+                renderInvoices();
+            });
+            
+            document.getElementById('statusFilter').addEventListener('change', function() {
+                currentPage = 1;
+                renderInvoices();
+            });
+            
+            document.getElementById('dateFrom').addEventListener('change', function() {
+                currentPage = 1;
+                renderInvoices();
+            });
+            
+            document.getElementById('dateTo').addEventListener('change', function() {
+                currentPage = 1;
+                renderInvoices();
+            });
+            
+            // Invoice detail modal
+            const invoiceModal = document.getElementById('invoiceModal');
+            const closeInvoiceModal = document.getElementById('closeInvoiceModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            
+            function viewInvoice(invoiceId) {
+                const invoice = invoices.find(inv => inv.id === invoiceId);
+                if (!invoice) return;
+                
+                // Format date
+                const invoiceDate = new Date(invoice.date);
+                const formattedDate = invoiceDate.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                // Build invoice HTML
+                let invoiceHTML = `
+                    <div class="invoice-header">
+                        <div class="invoice-info">
+                            <div class="invoice-logo">SRIS Retail Store</div>
+                            <div class="invoice-company">Smart Retail Intelligence System</div>
+                            <div class="invoice-company">123 Business Street, City, State 12345</div>
+                            <div class="invoice-company">Phone: (123) 456-7890 | Email: info@sris.com</div>
+                        </div>
+                        
+                        <div class="invoice-details">
+                            <div class="invoice-id-large">${invoice.id}</div>
+                            <div class="invoice-date">${formattedDate}</div>
+                            <div class="invoice-status status-${invoice.status}" style="display: inline-block; margin-top: 10px;">
+                                ${invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-parties">
+                        <div class="invoice-party">
+                            <div class="party-title">From:</div>
+                            <div class="party-name">SRIS Retail Store</div>
+                            <div class="party-details">
+                                123 Business Street<br>
+                                City, State 12345<br>
+                                Phone: (123) 456-7890<br>
+                                Email: info@sris.com
+                            </div>
+                        </div>
+                        
+                        <div class="invoice-party">
+                            <div class="party-title">To:</div>
+                            <div class="party-name">${invoice.customer.name}</div>
+                            <div class="party-details">
+                                Email: ${invoice.customer.email}<br>
+                                Phone: ${invoice.customer.phone}<br>
+                                <br>
+                                Invoice Date: ${invoice.date}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-items">
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                invoice.items.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    invoiceHTML += `
+                        <tr>
+                            <td class="item-name">${item.name}</td>
+                            <td>${item.quantity}</td>
+                            <td>$${item.price.toFixed(2)}</td>
+                            <td class="item-price">$${itemTotal.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+                
+                invoiceHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="invoice-totals">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span>$${invoice.subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Tax (10%):</span>
+                            <span>$${invoice.tax.toFixed(2)}</span>
+                        </div>
+                        <div class="total-row final">
+                            <span>Total:</span>
+                            <span>$${invoice.total.toFixed(2)}</span>
+                        </div>
+                        <div class="total-row" style="color: var(--accent-color); font-weight: 600;">
+                            <span>Profit:</span>
+                            <span>$${invoice.profit.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-footer">
+                        <p>Thank you for your business!</p>
+                        <p>Terms & Conditions: Payment due within 30 days</p>
+                    </div>
+                `;
+                
+                document.getElementById('invoiceDetailContent').innerHTML = invoiceHTML;
+                invoiceModal.style.display = 'flex';
+            }
+            
+            // Close modal
+            closeInvoiceModal.addEventListener('click', function() {
+                invoiceModal.style.display = 'none';
+            });
+            
+            closeModalBtn.addEventListener('click', function() {
+                invoiceModal.style.display = 'none';
+            });
+            
+            // Print invoice
+            document.getElementById('printInvoiceBtn').addEventListener('click', function() {
+                alert('Printing invoice...\n\nNote: In a real application, this would open the print dialog.');
+                // In a real app: window.print();
+            });
+            
+            // Print invoice from table
+            function printInvoice(invoiceId) {
+                const invoice = invoices.find(inv => inv.id === invoiceId);
+                if (!invoice) return;
+                
+                alert(`Printing invoice ${invoiceId}...\n\nNote: In a real application, this would open the print dialog.`);
+                // In a real app, you could open the invoice in a new window for printing
+            }
+            
+            // Delete invoice
+            function deleteInvoice(invoiceId) {
+                const invoice = invoices.find(inv => inv.id === invoiceId);
+                if (!invoice) return;
+                
+                if (confirm(`Are you sure you want to delete invoice ${invoiceId}? This action cannot be undone.`)) {
+                    // In a real app, this would be an API call to delete the invoice
+                    // For now, we'll just show a message
+                    alert(`Invoice ${invoiceId} has been deleted.`);
+                    // In a real app, we would remove it from the invoices array and re-render
+                }
+            }
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === invoiceModal) {
+                    invoiceModal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
